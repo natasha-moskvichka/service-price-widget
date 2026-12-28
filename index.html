@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+        content="Расчёт визита — демо для мастера.">
+  <title>Расчёт визита</title>
+  <link rel="icon" type="image/x-icon" href="#">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="icon" type="image/x-icon" href="./favicon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="wrap">
+  <button class="theme-btn" id="themeBtn" type="button">Тёмная тема</button>
+  <h1 id="masterName"></h1>
+  <h2>Расчёт визита</h2>
+  <p class="sub">Демо на базе 1 300 ₽ (до 1,5 ч). Допы, дизайн и окна указаны для примера.</p>
+
+  <div class="card">
+    <p class="label">1. База</p>
+    <div class="row">
+      <div>
+        <div>Маникюр (базовая услуга)</div>
+        <div class="meta">1 300 ₽ · до 90 мин</div>
+      </div>
+      <strong>Включено</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="label">2. Допы (пример)</p>
+    <div id="addons"></div>
+  </div>
+
+  <div class="card">
+    <p class="label">3. Сложность дизайна / пожелание</p>
+    <div id="designs"></div>
+    <div class="hint" id="designHint" hidden>
+      Прикрепите 1–2 фото желаемого дизайна прямо в чат вместе со скопированным текстом — так мастер точнее подтвердит время и цену.
+    </div>
+    <p class="note">Расчёт ориентировочный — точную сумму и время мастер подтвердит в переписке.</p>
+  </div>
+
+  <div class="card">
+    <p class="label">4. Удобное окно</p>
+    <div class="slots" id="slots"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="bar-price">
+      <div class="total" id="sum">1 300 ₽</div>
+      <div class="meta" id="time">~1 ч 30 мин</div>
+    </div>
+    <button class="copy" id="copyBtn">Скопировать заявку</button>
+    <a id="chatBtn" class="chat-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>
+      Написать мастеру
+    </a>
+
+  </div>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
