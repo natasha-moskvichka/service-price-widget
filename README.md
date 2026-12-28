@@ -15,3 +15,7 @@
 
 - HTML, SCSS/CSS, Vanilla JavaScript
 - Статическое размещение на GitHub Pages без сборки и бэкенда
+
+## Посмотреть в действии можно здесь
+▶️ **[ОТКРЫТЬ ПРИЛОЖЕНИЕ ВЖИВУЮ (GitHub Pages)](https://natasha-moskvichka.github.io/service-price-widget/)**
+
