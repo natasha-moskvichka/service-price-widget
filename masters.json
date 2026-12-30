@@ -1,6 +1,6 @@
 {
     "demo": {
-        "name": "Студия маникюра (демо)",
+        "name": "Студия маникюра",
         "base": { "title": "Маникюр", "price": 1300, "minutes": 90 },
         "addons": [
             { "id": "remove", "title": "Снятие чужого покрытия", "price": 300, "minutes": 15, "type": "toggle" },
@@ -13,36 +13,8 @@
             { "id": "french", "title": "Френч / втирка / градиент", "price": 350, "minutes": 20, "askPhoto": true },
             { "id": "complex", "title": "Сложный дизайн на все ногти", "price": 600, "minutes": 40, "askPhoto": true }
         ],
-        "slots": ["Пн 11:00", "Пн 13:00", "Пн 15:00", "Вт 17:00", "Вт 19:00", "Ср 13:00"]
-    },
-    "maria": {
-        "name": "Мария — маникюр",
-        "contact": "https://t.me",
-        "base": { "title": "Комби-маникюр + покрытие", "price": 1800, "minutes": 105 },
-        "addons": [
-            { "id": "remove", "title": "Снятие чужого покрытия", "price": 400, "minutes": 20, "type": "toggle" },
-            { "id": "strengthen", "title": "Укрепление", "price": 300, "minutes": 15, "type": "toggle" },
-            { "id": "repair", "title": "Ремонт ногтя", "price": 100, "minutes": 10, "type": "qty", "max": 10 }
-        ],
-        "designs": [
-            { "id": "solid", "title": "Однотон / определюсь на месте", "price": 0, "minutes": 0, "askPhoto": false },
-            { "id": "french", "title": "Френч", "price": 400, "minutes": 20, "askPhoto": true }
-        ],
-        "slots": ["Чт 10:00", "Чт 13:00"]
-    },
-    "olga": {
-        "name": "Ольга — маникюр",
-        "contact": "https://avito.ru",
-        "base": { "title": "Маникюр + гель-лак", "price": 1600, "minutes": 90 },
-        "addons": [
-            { "id": "remove", "title": "Снятие чужого покрытия", "price": 400, "minutes": 20, "type": "toggle" },
-            { "id": "strengthen", "title": "Укрепление", "price": 300, "minutes": 15, "type": "toggle" },
-            { "id": "repair", "title": "Ремонт ногтя", "price": 100, "minutes": 10, "type": "qty", "max": 10 }
-        ],
-        "designs": [
-            { "id": "solid", "title": "Однотон / определюсь на месте", "price": 0, "minutes": 0, "askPhoto": false },
-            { "id": "french", "title": "Френч", "price": 400, "minutes": 20, "askPhoto": true }
-        ],
-        "slots": ["Пт 12:00", "Сб 15:00"]
+        "slotsUrl": "https://script.google.com/macros/s/AKfycbx7ZShFykzCq9rfXdRpQx-N6DzYxM5GtA1q9_FvK-BXIzVO9aeoAoDI_Y0Q64_gIyfP/exec",
+        "slots": []
+
     }
 }

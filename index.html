@@ -1,65 +1,69 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description"
-        content="Расчёт визита — демо для мастера.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Расчёт визита</title>
-  <link rel="icon" type="image/x-icon" href="#">
-  <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="icon" type="image/x-icon" href="./favicon.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
-  <button class="theme-btn" id="themeBtn" type="button">Тёмная тема</button>
-  <h1 id="masterName"></h1>
-  <h2>Расчёт визита</h2>
-  <p class="sub">Демо на базе 1 300 ₽ (до 1,5 ч). Допы, дизайн и окна указаны для примера.</p>
+  <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+    <h1 id="masterName"></h1>
+    <button type="button" id="themeBtn" class="theme-btn">Тёмная тема</button>
+  </div>
 
-  <div class="card">
+  <h2>Расчёт визита к мастеру</h2>
+
+  <section class="card">
     <p class="label">1. База</p>
     <div class="row">
       <div>
-        <div>Маникюр (базовая услуга)</div>
-        <div class="meta">1 300 ₽ · до 90 мин</div>
+        <div id="baseTitle">Маникюр (базовая услуга)</div>
+        <div class="meta" id="baseMeta">1 300 ₽ · до 90 мин</div>
       </div>
       <strong>Включено</strong>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <p class="label">2. Допы (пример)</p>
+  <section class="card">
+    <p class="label">2. Допы</p>
     <div id="addons"></div>
-  </div>
+  </section>
 
-  <div class="card">
+  <section class="card">
     <p class="label">3. Сложность дизайна / пожелание</p>
     <div id="designs"></div>
     <div class="hint" id="designHint" hidden>
       Прикрепите 1–2 фото желаемого дизайна прямо в чат вместе со скопированным текстом — так мастер точнее подтвердит время и цену.
     </div>
     <p class="note">Расчёт ориентировочный — точную сумму и время мастер подтвердит в переписке.</p>
-  </div>
+  </section>
 
-  <div class="card">
+  <section class="card">
     <p class="label">4. Удобное окно</p>
     <div class="slots" id="slots"></div>
-  </div>
+  </section>
+
+  <p class="credit" id="credit">
+    <a href="https://@missNatalia_tg.me" target="_blank" rel="noopener noreferrer">
+      Такой же калькулятор для вашего прайса
+    </a>
+  </p>
+
 </div>
 
 <div class="bar">
   <div class="bar-in">
-    <div class="bar-price">
+    <div>
       <div class="total" id="sum">1 300 ₽</div>
       <div class="meta" id="time">~1 ч 30 мин</div>
     </div>
-    <button class="copy" id="copyBtn">Скопировать заявку</button>
+    <button type="button" id="copyBtn" class="copy">Скопировать заявку</button>
     <a id="chatBtn" class="chat-btn" href="#" target="_blank" rel="noopener noreferrer" hidden>
       Написать мастеру
     </a>
-
   </div>
 </div>
 

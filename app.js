@@ -1,4 +1,5 @@
 let currentData = null;
+let currentKey = "demo";
 
 const state = {
     selected: new Set(),
@@ -11,6 +12,8 @@ const addonsEl = document.getElementById("addons");
 const designsEl = document.getElementById("designs");
 const designHintEl = document.getElementById("designHint");
 const slotsEl = document.getElementById("slots");
+const chatBtnEl = document.getElementById("chatBtn");
+const copyBtnEl = document.getElementById("copyBtn");
 
 function formatTime(min) {
     const rounded = Math.ceil(min / 15) * 15;
@@ -22,26 +25,36 @@ function formatTime(min) {
 function resetState(data) {
     state.selected = new Set();
     state.qty = {};
-    data.addons.forEach((item) => {
+    (data.addons || []).forEach((item) => {
         if (item.type === "qty") {
             state.qty[item.id] = 0;
         }
     });
-    state.design = data.designs[0]?.id || "";
-    state.slot = data.slots[0] || "";
+    state.design = data.designs?.[0]?.id || "";
+    state.slot = data.slots?.[0] || "";
 }
 
-const chatBtnEl = document.getElementById("chatBtn");
-
-if (chatBtnEl) {
-    chatBtnEl.addEventListener("click", () => {
-        const text = calc();
-        if (text) {
-            copyText(text);
+async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Переходим к запасному способу ниже
         }
-    });
-}
+    }
 
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+}
 
 function updateChatLink(messageText) {
     if (!chatBtnEl) return;
@@ -89,7 +102,7 @@ function calc() {
     let minutes = currentData.base.minutes;
     const parts = [currentData.base.title];
 
-    currentData.addons.forEach((item) => {
+    (currentData.addons || []).forEach((item) => {
         if (item.type === "toggle" && state.selected.has(item.id)) {
             price += item.price;
             minutes += item.minutes;
@@ -103,177 +116,214 @@ function calc() {
         }
     });
 
-    const design = currentData.designs.find((d) => d.id === state.design) || currentData.designs[0];
-    price += design.price;
-    minutes += design.minutes;
-    designHintEl.hidden = !design.askPhoto;
+    const design = (currentData.designs || []).find((d) => d.id === state.design) || currentData.designs?.[0];
+    if (design) {
+        price += design.price;
+        minutes += design.minutes;
+        if (designHintEl) {
+            designHintEl.hidden = !design.askPhoto;
+        }
+    } else if (designHintEl) {
+        designHintEl.hidden = true;
+    }
 
-    document.getElementById("sum").textContent = `${price.toLocaleString("ru-RU")} ₽`;
-    document.getElementById("time").textContent = formatTime(minutes);
+    const sumEl = document.getElementById("sum");
+    const timeEl = document.getElementById("time");
+    if (sumEl) sumEl.textContent = `${price.toLocaleString("ru-RU")} ₽`;
+    if (timeEl) timeEl.textContent = formatTime(minutes);
 
-    const designNote = design.askPhoto
-        ? ` Пожелание по дизайну: ${design.title.toLowerCase()} (фото прикреплю в чат).`
-        : ` Пожелание: ${design.title.toLowerCase()}.`;
+    const designNote = design
+        ? (design.askPhoto
+            ? ` Пожелание по дизайну: ${design.title.toLowerCase()} (фото прикреплю в чат).`
+            : ` Пожелание: ${design.title.toLowerCase()}.`)
+        : "";
 
     const slotPart = state.slot
-        ? `на окно ${state.slot}`
-        : "на ближайшее свободное окно";
+        ? `удобно окно ${state.slot} (если свободно)`
+        : "подскажите ближайшее свободное окно";
 
     const messageText = `Здравствуйте! Хочу записаться ${slotPart}: ${parts.join(" + ")}.${designNote} Ориентировочно ${price.toLocaleString("ru-RU")} ₽ (${formatTime(minutes)}).`;
-
-
     updateChatLink(messageText);
     return messageText;
-
 }
 
 function render() {
     if (!currentData) return;
 
+    const basePrice = currentData.base.price.toLocaleString("ru-RU");
+    const baseTime = formatTime(currentData.base.minutes);
+
+    const subEl = document.getElementById("subText");
+    if (subEl) {
+        subEl.textContent = currentKey === "demo"
+            ? `Демо на базе ${basePrice} ₽ (${baseTime}). Допы, дизайн и окна указаны для примера.`
+            : `База ${basePrice} ₽ (${baseTime}). Выберите нужные пункты и удобное окно.`;
+    }
+
     const baseTitleEl = document.getElementById("baseTitle");
     const baseMetaEl = document.getElementById("baseMeta");
     if (baseTitleEl) baseTitleEl.textContent = currentData.base.title;
     if (baseMetaEl) {
-        baseMetaEl.textContent = `${currentData.base.price.toLocaleString("ru-RU")} ₽ · до ${currentData.base.minutes} мин`;
+        baseMetaEl.textContent = `${basePrice} ₽ · до ${currentData.base.minutes} мин`;
     }
 
-    const addonsSection = addonsEl.closest("section");
-    if (addonsSection) {
-        addonsSection.hidden = currentData.addons.length === 0;
+    const addons = currentData.addons || [];
+    if (addonsEl) {
+        const addonsSection = addonsEl.closest("section");
+        if (addonsSection) {
+            addonsSection.hidden = addons.length === 0;
+        }
+
+        addonsEl.innerHTML = "";
+        addons.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "row";
+            row.innerHTML = `<div><div>${item.title}</div><div class="meta">+${item.price} ₽ · +${item.minutes} мин</div></div>`;
+
+            if (item.type === "toggle") {
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.checked = state.selected.has(item.id);
+                cb.onchange = () => {
+                    cb.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
+                    calc();
+                };
+                row.appendChild(cb);
+            } else {
+                const box = document.createElement("div");
+                box.className = "qty";
+                const minus = document.createElement("button");
+                minus.type = "button";
+                minus.textContent = "−";
+                const val = document.createElement("span");
+                val.textContent = state.qty[item.id] || 0;
+                const plus = document.createElement("button");
+                plus.type = "button";
+                plus.textContent = "+";
+                minus.onclick = () => {
+                    state.qty[item.id] = Math.max(0, (state.qty[item.id] || 0) - 1);
+                    render();
+                };
+                plus.onclick = () => {
+                    state.qty[item.id] = Math.min(item.max, (state.qty[item.id] || 0) + 1);
+                    render();
+                };
+                box.append(minus, val, plus);
+                row.appendChild(box);
+            }
+            addonsEl.appendChild(row);
+        });
     }
 
-    addonsEl.innerHTML = "";
-    currentData.addons.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "row";
-        row.innerHTML = `<div><div>${item.title}</div><div class="meta">+${item.price} ₽ · +${item.minutes} мин</div></div>`;
-
-        if (item.type === "toggle") {
-            const cb = document.createElement("input");
-            cb.type = "checkbox";
-            cb.checked = state.selected.has(item.id);
-            cb.onchange = () => {
-                cb.checked ? state.selected.add(item.id) : state.selected.delete(item.id);
+    if (designsEl) {
+        designsEl.innerHTML = "";
+        (currentData.designs || []).forEach((item) => {
+            const row = document.createElement("label");
+            row.className = "row design-row";
+            const left = document.createElement("div");
+            left.className = "design-left";
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "design";
+            radio.checked = state.design === item.id;
+            radio.onchange = () => {
+                state.design = item.id;
                 calc();
             };
-            row.appendChild(cb);
+            const title = document.createElement("span");
+            title.textContent = item.title;
+            left.append(radio, title);
+
+            const meta = document.createElement("span");
+            meta.className = "design-price";
+            meta.textContent = item.price ? `+${item.price} ₽ · +${item.minutes} мин` : "включено";
+            row.append(left, meta);
+            designsEl.appendChild(row);
+        });
+    }
+
+    const creditEl = document.getElementById("credit");
+    if (creditEl) {
+        creditEl.hidden = currentData.hideCredit === true;
+    }
+
+    if (slotsEl) {
+        slotsEl.innerHTML = "";
+        const slots = currentData.slots || [];
+
+        if (slots.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "meta";
+            empty.textContent = "Свободных окон на ближайшие 2 недели нет — напишите в чат, подберём время.";
+            slotsEl.appendChild(empty);
         } else {
-            const box = document.createElement("div");
-            box.className = "qty";
-            const minus = document.createElement("button");
-            minus.type = "button";
-            minus.textContent = "−";
-            const val = document.createElement("span");
-            val.textContent = state.qty[item.id] || 0;
-            const plus = document.createElement("button");
-            plus.type = "button";
-            plus.textContent = "+";
-            minus.onclick = () => {
-                state.qty[item.id] = Math.max(0, (state.qty[item.id] || 0) - 1);
-                render();
-            };
-            plus.onclick = () => {
-                state.qty[item.id] = Math.min(item.max, (state.qty[item.id] || 0) + 1);
-                render();
-            };
-            box.append(minus, val, plus);
-            row.appendChild(box);
+            slots.forEach((slot) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `slot${state.slot === slot ? " active" : ""}`;
+                btn.textContent = slot;
+                btn.onclick = () => {
+                    state.slot = slot;
+                    render();
+                };
+                slotsEl.appendChild(btn);
+            });
         }
-        addonsEl.appendChild(row);
-    });
-
-    designsEl.innerHTML = "";
-    currentData.designs.forEach((item) => {
-        const row = document.createElement("label");
-        row.className = "row design-row";
-        const left = document.createElement("div");
-        left.className = "design-left";
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = "design";
-        radio.checked = state.design === item.id;
-        radio.onchange = () => {
-            state.design = item.id;
-            calc();
-        };
-        const title = document.createElement("span");
-        title.textContent = item.title;
-        left.append(radio, title);
-
-        const meta = document.createElement("span");
-        meta.className = "design-price";
-        meta.textContent = item.price ? `+${item.price} ₽ · +${item.minutes} мин` : "включено";
-        row.append(left, meta);
-        designsEl.appendChild(row);
-    });
-
-    slotsEl.innerHTML = "";
-    currentData.slots.forEach((slot) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `slot${state.slot === slot ? " active" : ""}`;
-        btn.textContent = slot;
-        btn.onclick = () => {
-            state.slot = slot;
-            render();
-        };
-        slotsEl.appendChild(btn);
-    });
+    }
 
     calc();
 }
 
-async function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch {
+if (chatBtnEl) {
+    chatBtnEl.addEventListener("click", () => {
+        const text = calc();
+        if (text) {
+            copyText(text);
         }
-    }
-
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
+    });
 }
 
-document.getElementById("copyBtn").onclick = async (e) => {
-    const text = calc();
-    if (!text) return;
+if (copyBtnEl) {
+    copyBtnEl.onclick = async (e) => {
+        const text = calc();
+        if (!text) return;
 
-    const copied = await copyText(text);
-    if (copied) {
-        e.target.textContent = "Скопировано";
-    } else {
-        prompt("Скопируйте текст заявки:", text);
-    }
-    setTimeout(() => {
-        e.target.textContent = "Скопировать заявку";
-    }, 1800);
-};
+        const copied = await copyText(text);
+        if (copied) {
+            e.target.textContent = "Скопировано";
+            if (chatBtnEl && !chatBtnEl.hidden) {
+                chatBtnEl.classList.add("is-ready");
+                setTimeout(() => chatBtnEl.classList.remove("is-ready"), 2500);
+            }
+        } else {
+            prompt("Скопируйте текст заявки:", text);
+        }
+
+        setTimeout(() => {
+            e.target.textContent = "Скопировать заявку";
+        }, 1800);
+    };
+}
 
 const themeBtn = document.getElementById("themeBtn");
 const root = document.documentElement;
 
 function applyTheme(theme) {
     root.dataset.theme = theme;
-    themeBtn.textContent = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+    if (themeBtn) {
+        themeBtn.textContent = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+    }
     localStorage.setItem("calc-theme", theme);
 }
 
 const savedTheme = localStorage.getItem("calc-theme") || "light";
 applyTheme(savedTheme);
 
-themeBtn.addEventListener("click", () => {
-    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
-});
+if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+        applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    });
+}
 
 async function loadMasterConfig() {
     const response = await fetch(`./masters.json?v=${Date.now()}`, {
@@ -287,14 +337,40 @@ async function loadMasterConfig() {
     const masters = await response.json();
     const params = new URLSearchParams(window.location.search);
     const rawKey = (params.get("m") || "").trim().toLowerCase();
-    const masterKey = Object.hasOwn(masters, rawKey) ? rawKey : "demo";
+    const key = Object.hasOwn(masters, rawKey) ? rawKey : "demo";
 
-    return masters[masterKey];
+    return { key, data: masters[key] };
 }
+
+async function loadCalendarSlots(slotsUrl) {
+    if (!slotsUrl) return null;
+
+    try {
+        const sep = slotsUrl.includes("?") ? "&" : "?";
+        const response = await fetch(`${slotsUrl}${sep}t=${Date.now()}`, {
+            cache: "no-store"
+        });
+        if (!response.ok) return null;
+
+        const payload = await response.json();
+        return Array.isArray(payload.slots) ? payload.slots : null;
+    } catch {
+        return null;
+    }
+}
+
 
 async function init() {
     try {
-        currentData = await loadMasterConfig();
+        const loaded = await loadMasterConfig();
+        currentKey = loaded.key;
+        currentData = loaded.data;
+
+        const liveSlots = await loadCalendarSlots(currentData.slotsUrl);
+        if (liveSlots !== null) {
+            currentData.slots = liveSlots;
+        }
+
         document.title = `${currentData.name} — расчёт цены и времени`;
 
         const masterNameEl = document.getElementById("masterName");
