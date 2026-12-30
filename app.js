@@ -139,7 +139,7 @@ function calc() {
         : "";
 
     const slotPart = state.slot
-        ? `удобно окно ${state.slot} (если свободно)`
+        ? `- удобно окно ${state.slot} (если свободно)`
         : "подскажите ближайшее свободное окно";
 
     const messageText = `Здравствуйте! Хочу записаться ${slotPart}: ${parts.join(" + ")}.${designNote} Ориентировочно ${price.toLocaleString("ru-RU")} ₽ (${formatTime(minutes)}).`;
